@@ -1,0 +1,25 @@
+# Private: practice talks, recordings and notes never go in this public repo
+/data/
+*.wav
+*.mp3
+*.ogg
+*.flac
+*.webm
+*.db
+*.sqlite*
+
+# Keys
+.env
+.env.*
+!.env.example
+
+# Downloaded AI models and 3D characters (large, and some can't be shared)
+/models/
+*.gguf
+*.onnx
+*.safetensors
+*.vrm
+
+# Build output
+node_modules/
+dist/
