@@ -11,14 +11,14 @@ New project, new code, with these pieces copied in. Each copied file keeps its l
 | Part | From | Licence | What it gives |
 |---|---|---|---|
 | Showing a 3D anime character in Chrome | [three.js](https://github.com/mrdoob/three.js) and [three-vrm](https://github.com/pixiv/three-vrm) 3.7.0 | MIT | The standard way to load and move VRM characters |
-| Body and face engine | [open-annie](https://github.com/rehan-remade/open-annie) at `1a3aebf` | Code Apache-2.0, its 63 body clips CC0 | Idle, listening, talking hands, nods, glances, 22 faces, and the only laughing character in any project we opened |
+| Body and face engine | [open-annie](https://github.com/rehan-remade/open-annie) at `1a3aebf` | Code Apache-2.0, its 63 body clips CC0 | Idle, listening, talking hands, nods, glances, 22 faces and a laughing movement |
 | More moods and better blinking | [manyaki-companion](https://github.com/NAMAN-VERMA-02/manyaki-companion) at `0f9b53d` | MIT, code only | Blush, wink, shy and embarrassed looks, and a background mood that builds and fades |
 | Head and eyes that turn together, and a safety wrapper for the mouth | [airi](https://github.com/moeru-ai/airi) at `f09ef8f` | MIT | Two small files |
-| Mouth shapes from the sound of her voice | [pyoko](https://github.com/tsubaki39/pyoko) 0.5.0 | MIT or Apache-2.0 | The right vowel about 70% of the time in our offline test, against 46% for the next best. A second, easier test put an older tool at 66 to 68%, so the gap may be smaller |
+| Mouth shapes from the sound of her voice | [pyoko](https://github.com/tsubaki39/pyoko) 0.5.0 | MIT or Apache-2.0 | The right vowel about 70% of the time in our offline tests, against about 50% for the next best tool on the same recordings |
 | Hearing the user laugh | [MediaPipe audio](https://www.npmjs.com/package/@mediapipe/tasks-audio) 1.5.0 with YAMNet | Apache-2.0 | Runs in Chrome in about 5 ms a check |
 | Bigger, more natural laughs, later | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | MIT | Recorded laughing movements, to be converted once |
 
-What we take from open-annie still needs work: its laugh is always 1.9 seconds long, the smile is weak, and it doesn't follow the sound. A stronger laugh that follows the sound already works in our test.
+What we take from open-annie still needs work. Its laugh lasts about two seconds whatever the sound does, and the laughing face is weak, so a stronger one that follows the sound comes from our own test. It also looks at you over 80% of the time, which can feel like staring, so eye contact is set for each woman.
 
 ### Situations and review
 
@@ -41,8 +41,8 @@ A throwaway page, built only to check the idea. It ran in Chrome without a graph
 - Talking, blinking, glancing, smiling and laughing all work together in one page.
 - With the sound off, the laugh still reads as a laugh.
 - Cutting in stopped her sound in about 12 ms, and her mouth closed within a quarter of a second.
-- The laugh detector noticed 39 of 40 recorded laughs after about 0.3 seconds of laughing, with no false alarm in calm speech. It hasn't been tried on lively speech or a real microphone.
-- The mouth is the weakest part. It closes properly on p, b and m well under half the time, so that gets its own rule.
+- The laugh detector noticed 39 of 40 recorded laughs after about 0.3 seconds of laughing, with no false alarm in calm speech. Its settings were chosen on those same recordings, and it hasn't been tried on lively speech or a real microphone, so expect a bit less.
+- The mouth is the weakest part. It closes properly on p, b and m well under half the time, so that gets its own rule. During a laugh, lip sync kept her mouth shut in about a third of the loud moments, so her mouth follows the loudness then.
 - None of the free sample women looked clearly adult. The five characters get made in VRoid Studio instead.
 - Not tested yet: speed on a real graphics card, real speakers, and echo.
 

@@ -130,25 +130,32 @@ Everything runs on your PC, in two parts. **What you see** is a page in Chrome: 
 5. **Her face follows** the marks and the sound: mouth, eyes, nods, hands, laughing shoulders.
 6. **While she's talking,** the app notes how your last line landed. That moves her interest, and becomes "her side" in the review.
 
+### Light on your PC
+
+- **Her AI sits on the graphics card,** not in the PC's normal memory. The bigger AI we looked at first would take about 20 GB of memory, so it's out.
+- **The goal is about 4 GB of memory or less** for everything while she's on. That's a target until step 2 measures it.
+- **Nothing stays running.** Closing her gives all of it back.
+
 ### The free parts
 
 | Part | Choice | What we know |
 |---|---|---|
 | Your words to text | [whisper.cpp](https://github.com/ggml-org/whisper.cpp), the way [Scribe](https://github.com/n8watkins/scribe) already runs it | [Typically 0.4 seconds](https://github.com/n8watkins/scribe/blob/main/docs/assessment-2026-10/lane4-features-perf.md) to finish the text, over 1,273 real dictations with a small model and no graphics card. Noticing that you've stopped talking comes on top |
-| Her voice | Being compared now, starting from the engines in [VoiceDock](https://github.com/n8watkins/voicedock) | [Pocket TTS starts speaking in about a quarter of a second](https://github.com/n8watkins/voicedock#engines-compared), and Kokoro takes 0.6 to 0.75 seconds a sentence. Accents and laughing are the open question |
-| Her AI | An open AI model on the graphics card. Being compared now | It has to stay in character, answer in one to three short sentences, and be able to disagree or lose interest |
-| Her face and body | [open-annie](https://github.com/rehan-remade/open-annie) on a VRM character | Has nods, glances, talking hands and a laugh. Free to reuse |
-| Her mouth | [pyoko](https://github.com/tsubaki39/pyoko) | Best of the free tools in our test |
+| Knowing when you've finished | [Smart Turn](https://github.com/pipecat-ai/smart-turn) | Listens to how you sound, not just for silence, so stopping to think doesn't get you cut off. [Right on 94% of 31,527 test clips](https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/smart-turn-v3.2.md) |
+| Her voice | [Pocket TTS](https://github.com/kyutai-labs/pocket-tts), which [VoiceDock](https://github.com/n8watkins/voicedock) already runs | [Starts speaking in about a quarter of a second and uses about 0.3 GB of memory](https://github.com/n8watkins/voicedock#engines-compared), with no graphics card. It can copy a voice from a short recording. It can't laugh, so her laughs are made ahead of time |
+| Her AI | An open AI model that fits wholly on the graphics card. Being compared now | It has to stay in character, answer in one to three short sentences, and be able to disagree or lose interest |
+| Her face and body | [open-annie](https://github.com/rehan-remade/open-annie) on a VRM character | Nods, glances and talking hands, free to reuse. The laughing face is our own, because theirs is weak and doesn't follow the sound |
+| Her mouth | [pyoko](https://github.com/tsubaki39/pyoko) | The right vowel about 70% of the time in our test, against about 50% for the next best tool. While she laughs, her mouth follows the loudness instead |
 | Hearing you laugh | Google's MediaPipe, inside Chrome | Noticed 39 of 40 recorded laughs in about 0.3 seconds |
-| The review | A second, slower pass after the talk. Being compared now | It can take up to a minute, so it can be more careful |
+| The review | The same AI with more time to think. Being compared now | It can take up to a minute, so it can be more careful |
 
 ### Laughing together
 
-Her words are written before she says them, so a laugh mark reaches her voice and her face at the same moment. Her shoulders then bounce on the loud peaks of the laugh itself. When you laugh, Chrome hears it and tells her, so she can laugh along or tease you for it.
+Her words are written before she says them, so a laugh mark reaches her voice and her face at the same moment. Each woman has her own set of laughs, from a breath to a full laugh, made once in her voice and ready to play. Her shoulders bounce on the loud peaks of the laugh itself. When you laugh, Chrome hears it and tells her, so she can laugh along or tease you for it.
 
 ### Accents
 
-This is the least certain part, so it's tested first. The free routes being compared are voices designed from a written description, voices that volunteers donated for this use, and voices that speak Spanish, French or Polish reading English. If none of them sounds real for one of the women, she keeps her background and gets the most natural voice instead of a fake accent.
+This is the least certain part, so it's tested first. Each voice is copied from an openly licensed recording of a real woman with that accent. There are candidates for California, Cork and France, and Mexico and Poland are still being looked for. What each speaker agreed to is checked before her voice is used. Asking a voice tool for an accent in words is out: [in one test, none of 36 tries came out Irish](https://ocdevel.com/blog/20260302-qwen-tts-voice-cloning). If none of them sounds real for one of the women, she keeps her background and gets the most natural voice instead of a fake accent.
 
 ### Compared with OpenAmika
 
@@ -158,7 +165,7 @@ This is the least certain part, so it's tested first. The free routes being comp
 |---|---|---|
 | Made for | Company | Practice, with a review after each talk |
 | Graphics card | NVIDIA, 8 GB or more | Chosen to run on AMD |
-| Her AI | Paid through OpenRouter, about $1.50 to $5 a month, or a free one that needs a 24 to 32 GB card | Free, and has to fit in 16 GB |
+| Her AI | Paid through OpenRouter, about $1.50 to $5 a month, or a free one that needs a 24 to 32 GB card | Free, and fits on a 16 GB card |
 | Characters | One, drawn in 2D | Five in 3D, plus your own |
 | Voice | One | One each, with accents |
 | Her instructions | In Chinese | In English |
@@ -190,13 +197,15 @@ Each step ends with something you can try.
 
 1. **Hear them.** The free voices read the same lines as each woman: a greeting, a story, a tease, a hurt line and a laugh in the middle of a sentence. You pick.
    *Done when* you can tell all five apart with your eyes shut and none of them sounds like a parody.
-2. **One woman, start to finish.** Mariana on a first date: she talks, moves her mouth, laughs and can be interrupted.
+2. **Speed and memory check.** A small test on your PC runs her AI, her voice, the listening and a stand-in face all at once.
+   *Done when* replies start within 1.5 seconds and memory stays at about 4 GB or less. If it doesn't, a smaller AI takes over.
+3. **One woman, start to finish.** Mariana on a first date: she talks, moves her mouth, laughs and can be interrupted.
    *Done when* half her replies start within 1.5 seconds, cutting in stops her within 0.3, and ten talks in a row run without a crash.
-3. **The review.**
+4. **The review.**
    *Done when* it calls every bad test talk bad, counts leaving kindly as a success, and never makes a point without a real line behind it.
-4. **Everyone else.** The other four women, all six situations, her changing days, the nights she isn't interested, and the form for making your own.
+5. **Everyone else.** The other four women, all six situations, her changing days, the nights she isn't interested, and the form for making your own.
    *Done when* you can tell who is talking from the words alone, with the names hidden.
-5. **She remembers you.** Second and third dates, your six skills over time, and your notes on real conversations.
+6. **She remembers you.** Second and third dates, your six skills over time, and your notes on real conversations.
 
 ## What it needs from you
 
@@ -215,4 +224,4 @@ Each step ends with something you can try.
 | A free AI model slips out of character | Short instructions, and the app keeps her mood and limits. The models are compared on the same test talks before one is picked |
 | She agrees with everything | The app holds her interest, limits and reasons to leave. Test talks check that she uses them |
 | The review is too kind | The test talks include bad ones, and any wrong judgement you flag becomes a new test |
-| The voice, the AI and the face don't all fit on the graphics card | Move the voice or the listening to the processor |
+| She takes too much of your PC | Her voice and the listening already stay off the graphics card, so the fix is a smaller AI |
