@@ -14,12 +14,13 @@ It runs on your own Windows PC, in Chrome, and a talk costs nothing.
 
 ## The women
 
-First drafts, all invented, all adults. They ended up living in the same city, so any situation can happen with any of them.
+First drafts, all invented, all adults. They ended up living in the same city, so any situation can happen with any of them. Short or tied hair is on purpose: long hair moved badly in the face test, and hair over the eyebrows hides half of what her face is saying.
 
 ### Kayla Tran, 23, from Fresno, California
 
 Works early shifts at a bakery and is applying to nursing school.
 
+- **Looks:** black hair in a messy ponytail, oversized sweatshirt, small hoop earrings, flour on one sleeve.
 - **Talks:** fast, jumps between topics, asks a lot when she likes you and looks at her phone when she doesn't.
 - **Wants:** fun, nothing heavy this year.
 - **Children:** someday, much later.
@@ -29,6 +30,7 @@ Works early shifts at a bakery and is applying to nursing school.
 
 Structural engineer who inspects bridges.
 
+- **Looks:** dark wavy hair in a low bun, thin glasses, shirt with the sleeves rolled up.
 - **Talks:** dry, teases, answers a question with a better one.
 - **Wants:** something serious, taken slowly.
 - **Children:** not sure. She's the eldest and half-raised two brothers.
@@ -38,6 +40,7 @@ Structural engineer who inspects bridges.
 
 Music teacher who plays in a bad pub band.
 
+- **Looks:** short brown curls, freckles, a cardigan over a band T-shirt.
 - **Talks:** quick banter, wants some back, goes quiet when she's hurt.
 - **Wants:** a partner and a family, fairly soon.
 - **Children:** yes, and she says so early.
@@ -47,6 +50,7 @@ Music teacher who plays in a bad pub band.
 
 Left software testing to restore furniture.
 
+- **Looks:** ash-blonde hair cut short, linen work shirt, a little paint on her hands.
 - **Talks:** direct and literal. Her pauses aren't a bad sign. Slow to warm up, then very funny.
 - **Wants:** a steady partner and her own space.
 - **Children:** no. She has decided and is tired of explaining it.
@@ -56,6 +60,7 @@ Left software testing to restore furniture.
 
 Vet, divorced.
 
+- **Looks:** chin-length dark hair going grey at the front, laugh lines, navy jumper, reading glasses pushed up.
 - **Talks:** calm, curious, sees through a line at once.
 - **Wants:** good company first, no hurry.
 - **Children:** has a son of 10 and doesn't want more.
@@ -75,6 +80,13 @@ Before every talk the app quietly picks her day (tired, celebrating, just had ba
 
 Her interest runs from 0 to 4 and moves one step at a time. The app keeps track of it, not the AI, so she can't be charmed by one good line, and she can end the talk herself.
 
+### Making your own
+
+You can change these five or make new ones, without code.
+
+- **Her look:** made in [VRoid Studio](https://vroid.com/en/studio), a free program for Windows, Mac and iPad. It works like the character creator in a game, with sliders for face, hair, body and clothes. You save one file and add it to the app.
+- **Who she is:** a form in the app for her age, background, voice, goals, view on children, how she talks and what puts her off. The app refuses anyone under 21.
+
 ## The situations, easy to hard
 
 1. **Friend's party.** She does half the work.
@@ -83,6 +95,8 @@ Her interest runs from 0 to 4 and moves one step at a time. The app keeps track 
 4. **The bigger talk.** Goals, family, children. She may want something different from you.
 5. **It goes wrong.** A joke lands badly, or she's having a rough day. Notice it and recover.
 6. **Not interested.** She's polite, brief, and stays that way. Winning means noticing early and leaving well.
+
+Each one gets its own simple backdrop behind her.
 
 ## The review
 
@@ -107,7 +121,7 @@ What keeps it honest:
 
 ## How it works
 
-Everything runs on your PC: a small program in the background, and a page in Chrome.
+Everything runs on your PC, in two parts. **What you see** is a page in Chrome: her face, your microphone, the review. **Behind it** is a small Windows program that does the heavy work: turning your words into text, running her AI and making her voice. One icon starts both, and nothing goes online.
 
 1. **You talk.** Chrome listens, and notices when you've finished, when you cut in and when you laugh.
 2. **Your words become text.**
@@ -135,6 +149,21 @@ Her words are written before she says them, so a laugh mark reaches her voice an
 ### Accents
 
 This is the least certain part, so it's tested first. The free routes being compared are voices designed from a written description, voices that volunteers donated for this use, and voices that speak Spanish, French or Polish reading English. If none of them sounds real for one of the women, she keeps her background and gets the most natural voice instead of a fake accent.
+
+### Compared with OpenAmika
+
+[OpenAmika](https://github.com/n8watkins/OpenAmika) gave this project its starting idea, and the basic shape is the same: programs on a Windows PC, a page in the browser, the AI writes, the voice speaks, the face follows.
+
+| | OpenAmika | icebreaker |
+|---|---|---|
+| Made for | Company | Practice, with a review after each talk |
+| Graphics card | NVIDIA, 8 GB or more | Chosen to run on AMD |
+| Her AI | Paid through OpenRouter, about $1.50 to $5 a month, or a free one that needs a 24 to 32 GB card | Free, and has to fit in 16 GB |
+| Characters | One, drawn in 2D | Five in 3D, plus your own |
+| Voice | One | One each, with accents |
+| Her instructions | In Chinese | In English |
+
+Its guide warns that small free AI models slip out of character. That is a real risk here too, so the app itself keeps track of her mood, limits and interest and leaves the AI less to get wrong.
 
 ## Real conversations
 
@@ -165,7 +194,7 @@ Each step ends with something you can try.
    *Done when* half her replies start within 1.5 seconds, cutting in stops her within 0.3, and ten talks in a row run without a crash.
 3. **The review.**
    *Done when* it calls every bad test talk bad, counts leaving kindly as a success, and never makes a point without a real line behind it.
-4. **Everyone else.** The other four women, all six situations, her changing days and the nights she isn't interested.
+4. **Everyone else.** The other four women, all six situations, her changing days, the nights she isn't interested, and the form for making your own.
    *Done when* you can tell who is talking from the words alone, with the names hidden.
 5. **She remembers you.** Second and third dates, your six skills over time, and your notes on real conversations.
 
@@ -183,6 +212,7 @@ Each step ends with something you can try.
 | An accent sounds fake | Test it first, and drop the accent rather than keep a bad one |
 | The laugh sounds fake | Record a few good laughs in her own voice once, and reuse them |
 | Replies come too slowly | Smaller AI model, quick "mm-hm" reactions, and a face that looks like it's thinking |
+| A free AI model slips out of character | Short instructions, and the app keeps her mood and limits. The models are compared on the same test talks before one is picked |
 | She agrees with everything | The app holds her interest, limits and reasons to leave. Test talks check that she uses them |
 | The review is too kind | The test talks include bad ones, and any wrong judgement you flag becomes a new test |
 | The voice, the AI and the face don't all fit on the graphics card | Move the voice or the listening to the processor |
