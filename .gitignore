@@ -1,4 +1,21 @@
-# Private: practice talks, recordings and notes never go in this public repo
+# Private: practice talks, recordings, voices, logs and notes never go in this public repo.
+# The app keeps them in a folder outside it. This list is only a safety net.
+/voices/
+/recordings/
+*.pt
+*.pth
+*.npy
+*.npz
+*.m4a
+*.aac
+*.opus
+*.mp4
+*.db-*
+*.log
+*.pem
+*.key
+*.bin
+*.vroid
 /data/
 *.wav
 *.mp3

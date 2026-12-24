@@ -78,14 +78,14 @@ Life stage, patience and what's at stake. Never how smart or worthwhile she is.
 
 Before every talk the app quietly picks her day (tired, celebrating, just had bad news), how interested she starts out, and what she's open to tonight. Some nights she isn't interested whatever you do. You find out afterwards.
 
-Her interest runs from 0 to 4 and moves one step at a time. The app keeps track of it, not the AI, so she can't be charmed by one good line, and she can end the talk herself.
+Her interest runs from 0 to 4 and moves one step at a time. Her AI judges how each line landed, but the app keeps the score, so one good line can't charm her. She can end the talk herself.
 
 ### Making your own
 
 You can change these five or make new ones, without code.
 
 - **Her look:** made in [VRoid Studio](https://vroid.com/en/studio), a free program for Windows, Mac and iPad. It works like the character creator in a game, with sliders for face, hair, body and clothes. You save one file and add it to the app.
-- **Who she is:** a form in the app for her age, background, voice, goals, view on children, how she talks and what puts her off. The app refuses anyone under 21.
+- **Who she is:** a form in the app for her age, background, voice, goals, view on children, how she talks and what puts her off. The app refuses anyone under 21. It can't judge looks, so making her face, body and voice clearly adult too is up to you.
 
 ## The situations, easy to hard
 
@@ -114,40 +114,42 @@ Over time it also follows six skills: picking up on what she said, sharing somet
 What keeps it honest:
 
 - The app counts what can be counted: who talked how much, silences over two seconds, interruptions, laughs. The app's own delays never count against you.
-- A separate AI judges the rest. It may only point to line numbers. The app then prints your real words, and deletes any point without a line behind it.
+- Her AI judges the rest afterwards, as a separate job. Praise and criticism can only come from a fixed list, such as "picked up on what she said", and it has to say which of your lines it means. Only her thoughts and the two other ways to say it are in the AI's own words, so take those as ideas. The app then prints your real words, and deletes any point without a line behind it.
 - If the talk was too short or something failed, you get the transcript and no review.
 - No overall score and no "chance of a second date". The research doesn't support one, and a score would teach you to please the app.
 - Before you see a review, it has to pass about 15 invented test talks: good, flat, rude, one that ignores her "no", and one where she isn't interested and gets a kind goodbye, which counts as a success.
 
 ## How it works
 
-Everything runs on your PC, in two parts. **What you see** is a page in Chrome: her face, your microphone, the review. **Behind it** is a small Windows program that does the heavy work: turning your words into text, running her AI and making her voice. One icon starts both, and nothing goes online.
+Everything runs on your PC, in two parts. **What you see** is a page in Chrome: her face, your microphone, the review. **Behind it** is a small Windows program that does the heavy work: turning your words into text, running her AI and making her voice. One icon starts both. After the first downloads it works without the internet, and your talks never leave your PC. The laugh detector comes from Google and tries to send Google usage numbers, never your voice, so the app blocks that.
 
 1. **You talk.** Chrome listens, and notices when you've finished, when you cut in and when you laugh.
 2. **Your words become text.**
-3. **Her AI writes the reply** one sentence at a time, with small marks for mood and laughs.
+3. **Her AI writes the reply** one sentence at a time, three at most, with small marks for mood and laughs. Just before that, the app tells it in one line how she feels right now, such as "bored, five words at most".
 4. **Her voice speaks each sentence** as soon as it's written, so you never wait for the whole reply.
 5. **Her face follows** the marks and the sound: mouth, eyes, nods, hands, laughing shoulders.
 6. **While she's talking,** the app notes how your last line landed. That moves her interest, and becomes "her side" in the review.
 
 ### Light on your PC
 
-- **Her AI sits on the graphics card,** not in the PC's normal memory. The bigger AI we looked at first would take about 20 GB of memory, so it's out.
-- **The goal is about 4 GB of memory or less** for everything while she's on. That's a target until step 2 measures it.
-- **Nothing stays running.** Closing her gives all of it back.
+- **Most of her AI sits on the graphics card:** about 8 GB there, and about 2 GB of normal memory. The bigger ones we looked at would nearly fill the card, or take about 20 GB of normal memory, so they're out.
+- **Everything together should use about 3 GB of normal memory** while she's on, and 4 GB is the limit. That's added up from parts measured on different PCs, so step 2 measures it on yours before anything is built on it.
+- **Free AI programs waste memory by default.** They can keep a second copy of the AI and old talks, 8 GB or more. The app starts her AI itself with that switched off, and checks that it stays off.
+- **It checks first.** With less than about 5 GB of memory free, the app says so before a talk starts.
+- **Nothing stays running.** Closing her ends every part, even after a crash, and gives all of it back.
 
 ### The free parts
 
-| Part | Choice | What we know |
-|---|---|---|
-| Your words to text | [whisper.cpp](https://github.com/ggml-org/whisper.cpp), the way [Scribe](https://github.com/n8watkins/scribe) already runs it | [Typically 0.4 seconds](https://github.com/n8watkins/scribe/blob/main/docs/assessment-2026-10/lane4-features-perf.md) to finish the text, over 1,273 real dictations with a small model and no graphics card. Noticing that you've stopped talking comes on top |
-| Knowing when you've finished | [Smart Turn](https://github.com/pipecat-ai/smart-turn) | Listens to how you sound, not just for silence, so stopping to think doesn't get you cut off. [Right on 94% of 31,527 test clips](https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/smart-turn-v3.2.md) |
-| Her voice | [Pocket TTS](https://github.com/kyutai-labs/pocket-tts), which [VoiceDock](https://github.com/n8watkins/voicedock) already runs | [Starts speaking in about a quarter of a second and uses about 0.3 GB of memory](https://github.com/n8watkins/voicedock#engines-compared), with no graphics card. It can copy a voice from a short recording. It can't laugh, so her laughs are made ahead of time |
-| Her AI | An open AI model that fits wholly on the graphics card. Being compared now | It has to stay in character, answer in one to three short sentences, and be able to disagree or lose interest |
-| Her face and body | [open-annie](https://github.com/rehan-remade/open-annie) on a VRM character | Nods, glances and talking hands, free to reuse. The laughing face is our own, because theirs is weak and doesn't follow the sound |
-| Her mouth | [pyoko](https://github.com/tsubaki39/pyoko) | The right vowel about 70% of the time in our test, against about 50% for the next best tool. While she laughs, her mouth follows the loudness instead |
-| Hearing you laugh | Google's MediaPipe, inside Chrome | Noticed 39 of 40 recorded laughs in about 0.3 seconds |
-| The review | The same AI with more time to think. Being compared now | It can take up to a minute, so it can be more careful |
+| Part | What we use, and what to expect |
+|---|---|
+| Your words to text | [whisper.cpp](https://github.com/ggml-org/whisper.cpp), as in [Scribe](https://github.com/n8watkins/scribe). [Typically 0.4 seconds](https://github.com/n8watkins/scribe/blob/main/docs/assessment-2026-10/lane4-features-perf.md), plus a moment to notice you've stopped talking. Step 2 also tries a slower version that makes fewer mistakes |
+| Knowing when you've finished | [Smart Turn](https://github.com/pipecat-ai/smart-turn). It listens to how you sound, not just for silence, so stopping to think rarely gets you cut off. [Right on 94% of test clips](https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/smart-turn-v3.2.md) |
+| Her voice | [Pocket TTS](https://github.com/kyutai-labs/pocket-tts), as in [VoiceDock](https://github.com/n8watkins/voicedock). [Starts in about a quarter of a second](https://github.com/n8watkins/voicedock#engines-compared). It can't laugh, so her laughs are made ahead of time |
+| Her AI | [Gemma 4 12B](https://gemma.ai/models/gemma-4/model-card/), Google's free open model, to start with. Its weak spot is agreeing too easily, see [What could go wrong](#what-could-go-wrong). Step 2 tries a second one beside it, and you pick |
+| Her face and body | [open-annie](https://github.com/rehan-remade/open-annie) moves the character made in VRoid Studio. The laughing face is our own |
+| Her mouth | [pyoko](https://github.com/tsubaki39/pyoko). The right vowel about 70% of the time. While she laughs, her mouth follows the loudness instead |
+| Hearing you laugh | Google's MediaPipe, inside Chrome. It caught 39 of 40 recorded laughs. Expect a few more misses with a real microphone |
+| The review | The same AI, with up to a minute to think |
 
 ### Laughing together
 
@@ -155,7 +157,19 @@ Her words are written before she says them, so a laugh mark reaches her voice an
 
 ### Accents
 
-This is the least certain part, so it's tested first. Each voice is copied from an openly licensed recording of a real woman with that accent. There are candidates for California, Cork and France, and Mexico and Poland are still being looked for. What each speaker agreed to is checked before her voice is used. Asking a voice tool for an accent in words is out: [in one test, none of 36 tries came out Irish](https://ocdevel.com/blog/20260302-qwen-tts-voice-cloning). If none of them sounds real for one of the women, she keeps her background and gets the most natural voice instead of a fake accent.
+This is the least certain part, so it's tested first. Each voice is made once, before the first talk, and the heavy tools that make it are then closed. Only if her accent fades would one of them have to run while she talks, see [What could go wrong](#what-could-go-wrong). A woman you make yourself starts with one of these finished voices, laughs included.
+
+| Woman | First try | If that sounds wrong |
+|---|---|---|
+| Kayla | An invented American voice in her twenties | Another invented one |
+| Mariana | Clips from people who gave their voice away for copying. One is called "Latin Accent" | An invented Mexican Spanish voice, reading English |
+| Aoife | "Jenny", an Irish woman who recorded 30 hours for computer voices | An Irish friend who agrees to it |
+| Zofia | An invented Polish voice, reading English | A Polish friend who agrees to it, or "Gosia", who recorded Polish for free computer voices, if they say yes to copying |
+| Hélène | An invented French voice of about 40, reading English | Another invented one, or a French friend who agrees to it |
+
+- **You decide by ear.** We found no test of these voices, and a name like "Latin Accent" doesn't prove she's Mexican.
+- **The trick for Zofia and Hélène:** a voice that speaks Polish or French is made to read English, and brings its accent along. Asking a tool for the accent in words failed: [in one test, none of 36 tries came out Irish](https://ocdevel.com/blog/20260302-qwen-tts-voice-cloning).
+- **If none of them sounds real,** she keeps her background and gets the most natural voice instead of a fake accent.
 
 ### Compared with OpenAmika
 
@@ -174,7 +188,7 @@ Its guide warns that small free AI models slip out of character. That is a real 
 
 ## Real conversations
 
-- **Reddit is out.** It stopped taking new requests for its data in October 2026, and bans scraping and training AI on posts. You can still read threads yourself and add your own notes in your own words.
+- **Reddit is out.** It stopped taking new requests for its data in October 2026, and bans scraping and training AI on posts. Other forums weren't checked, so the app takes nothing from them either. You can still read threads on any site yourself and add your own notes in your own words.
 - **What replaces it:** numbers from 1,656 recorded chats between strangers and 947 recorded speed dates. They set her rhythm, such as how long people talk, how often they say "mm-hm" and how long a pause can last, and they back the tips in the review.
 - **Goals and children:** real survey numbers keep the characters believable.
 - **Not covered by any source:** how women from Mexico, Ireland, Poland or France talk on a date, and how age changes it. Those parts are written by hand, so someone from each place should read her character once.
@@ -184,9 +198,9 @@ The details and links are in [docs/SOURCES.md](docs/SOURCES.md).
 ## Rules
 
 - **Free.** No paid voice or AI service, and nothing that needs a card.
-- **Private.** Talks stay on your PC and you can delete any of them. This repo is public, so talks, recordings and keys are never stored in it.
+- **Private.** Talks stay on your PC and you can delete any of them. This repo is public, so talks, recordings, voices and keys are kept in a folder outside it.
 - **Adults only, nothing sexual.** Flirting is fine.
-- **Nobody real.** No copying a real person's voice or face without their clear permission.
+- **Nobody copied without a yes.** The women are invented, and no real person's face is used. Each voice is invented too, or comes from someone who clearly agreed that a computer may copy it or speak with it. If that isn't clear, we ask first or leave the voice out. [Who agreed to what](docs/SOURCES.md#where-each-voice-comes-from).
 - **Honest.** The screen always says she's an AI character, and she says so too if you sincerely ask.
 - **No hooks.** Talks end by themselves, goodbyes are always accepted, and nothing nags you to come back. No points, streaks or live meters.
 - **Just for you, for now.** Opening it to other people is a separate project. California and New York have laws for AI companions, and California's get stricter on 1 January 2027.
@@ -195,12 +209,12 @@ The details and links are in [docs/SOURCES.md](docs/SOURCES.md).
 
 Each step ends with something you can try.
 
-1. **Hear them.** The free voices read the same lines as each woman: a greeting, a story, a tease, a hurt line and a laugh in the middle of a sentence. You pick.
+1. **Hear them.** The free voices read the same lines as each woman: a greeting, a story, a tease, a hurt line and a laugh in the middle of a sentence. You pick. Hélène goes first, because she shows whether the method works. Zofia is the least certain, because we found no test of an invented Polish voice.
    *Done when* you can tell all five apart with your eyes shut and none of them sounds like a parody.
-2. **Speed and memory check.** A small test on your PC runs her AI, her voice, the listening and a stand-in face all at once.
-   *Done when* replies start within 1.5 seconds and memory stays at about 4 GB or less. If it doesn't, a smaller AI takes over.
+2. **Speed, memory and backbone.** A small test on your PC runs her AI, her voice, the listening and a stand-in face all at once. Then Gemma and a second AI, Qwen3.5 9B, play the same ten awkward moments with their names hidden. You brag, cut her off, insist on something wrong, get too personal. You pick the one that felt real.
+   *Done when* half her replies start within 1.5 seconds and nine in ten within 2.5, memory stays under 4 GB, closing her gives it all back, and she holds her ground in at least 7 of 10 tries when you insist on something wrong. The test shows you these numbers. If she's too slow or too heavy, a smaller AI takes over. If neither AI holds her ground, we solve that before step 3. A real person answers in about a third of a second, so you will notice the wait.
 3. **One woman, start to finish.** Mariana on a first date: she talks, moves her mouth, laughs and can be interrupted.
-   *Done when* half her replies start within 1.5 seconds, cutting in stops her within 0.3, and ten talks in a row run without a crash.
+   *Done when* half her replies start within 1.5 seconds, cutting in stops her within about half a second, laughing or saying "mm-hm" doesn't stop her, you can see afterwards what moved her interest, and ten talks in a row run without a crash.
 4. **The review.**
    *Done when* it calls every bad test talk bad, counts leaving kindly as a success, and never makes a point without a real line behind it.
 5. **Everyone else.** The other four women, all six situations, her changing days, the nights she isn't interested, and the form for making your own.
@@ -209,8 +223,11 @@ Each step ends with something you can try.
 
 ## What it needs from you
 
-- **Your ears,** for step 1.
-- **The five faces.** They get made in VRoid Studio, a free character creator that runs on your PC, with settings written out for each woman. A stand-in is used until then.
+- **Your yes.** No app gets built until you approve this plan.
+- **Your ears,** for steps 1 and 2. In step 1 you hear each voice through Pocket TTS, the tool she'll talk with, because that's where an accent can fade.
+- **A free Hugging Face account,** for step 1. That's the site Pocket TTS comes from. To copy a voice you have to log in, accept its terms and share your account details. Talks never need the login.
+- **The five faces.** You make them in VRoid Studio, see [Making your own](#making-your-own), with the settings for each woman written out for you. Mariana's has to be ready for step 3, the other four for step 5. Only step 2 uses a stand-in, and it has to look clearly adult. None of the free sample women did, so it gets changed first.
+- **One test run on your PC,** for step 2. It needs about 15 GB of free disk space for the two AIs. It also needs AMD driver 26.9.2 or newer, because some older ones can push an idle AI into normal memory.
 - **Headphones** for the first tests, so her voice doesn't get into your microphone.
 - **Someone from each place** to read her character once, if you know anyone.
 
@@ -218,10 +235,12 @@ Each step ends with something you can try.
 
 | Risk | Plan |
 |---|---|
+| It doesn't help with real women | Nobody has shown yet that practice like this improves real dating. That's why every review ends with one small thing to try with a real person, and next time asks how it went |
 | An accent sounds fake | Test it first, and drop the accent rather than keep a bad one |
-| The laugh sounds fake | Record a few good laughs in her own voice once, and reuse them |
-| Replies come too slowly | Smaller AI model, quick "mm-hm" reactions, and a face that looks like it's thinking |
-| A free AI model slips out of character | Short instructions, and the app keeps her mood and limits. The models are compared on the same test talks before one is picked |
-| She agrees with everything | The app holds her interest, limits and reasons to leave. Test talks check that she uses them |
+| Her voice loses its accent | People report this with Pocket TTS. Step 1 listens for it. If it happens, a heavier voice tool can speak live instead. That takes about 2 GB more on the graphics card, and we estimate she'd need 2 to 3 seconds to answer, which misses the goal in step 2. So step 2 would have to measure that setup too, normal memory included |
+| The laugh sounds fake | Make many in her own voice, keep the best few and reuse them |
+| Replies come too slowly | On paper a typical reply takes nearly 2 seconds, so reaching 1.5 needs tuning. If it's still slow: a smaller AI, quick "mm-hm" reactions, and a face that looks like it's thinking |
+| A free AI model slips out of character | Short instructions, and the app keeps her mood and limits |
+| She agrees with everything | Expect this one. In a test with fact questions, a written line said "I know" and gave a wrong answer. Gemma [gave in about half the time](https://arxiv.org/html/2612.12830), much like other AIs. The app decides when she's bored or leaves, but it can't spot a wrong claim for her. So her opinions and limits are written into her character, and step 2 counts how often she holds her ground |
 | The review is too kind | The test talks include bad ones, and any wrong judgement you flag becomes a new test |
 | She takes too much of your PC | Her voice and the listening already stay off the graphics card, so the fix is a smaller AI |
