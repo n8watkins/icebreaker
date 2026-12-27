@@ -32,8 +32,16 @@ async function prepare() {
   const todo = missing(HOME, list()); state.total = todo.reduce((s, p) => s + p.bytes, 0); state.done = 0; let finished = 0, cur = null;
   await fetchAll(HOME, list(), (p, at, note) => { if (cur && cur !== p) finished += cur.bytes; cur = p; state.what = p.what; state.note = note ?? ''; if (at !== null) state.done = finished + at; });
   state.step = 'starting'; state.note = ''; if (!VOICES) throw new Error('The voices folder is missing. It has to sit next to "Start Icebreaker.bat".');
-  state.what = 'Her ears'; await ears.open(HOME); state.what = 'Her voice'; await voice.open(HOME, voiceFile(TALK.voice)); state.what = 'Her AI, this is the slow one'; state.load = await brain.open(HOME, AIS[0]);
-  state.what = 'Warming up'; await warm(TALK.card); state.step = 'ready';
+  state.what = 'Her ears'; await ears.open(HOME); state.what = 'Her voice, then her AI, the slow one'; await use(TALK.voice, AIS[0], TALK.card); state.step = 'ready';
+}
+/** Makes sure the right woman is talking with the right AI. Does nothing if she already is. */
+let using = Promise.resolve();
+function use(name, ai, card) {
+  const next = using.then(async () => {
+    const newVoice = !voice.running || voice.file !== voiceFile(name), newAi = ai && (!brain.running || brain.which !== ai);
+    if (newVoice) await voice.open(HOME, voiceFile(name)); if (newAi) state.load = await brain.open(HOME, ai); if (card && (newVoice || newAi)) await warm(card);
+  });
+  using = next.catch(() => {}); return next;
 }
 async function warm(card) { await replyText(brain, [{ role: 'system', content: card }, { role: 'user', content: 'Hi.' }], {}); for await (const _ of voice.say('Hi there.')) void _; await ears.hear(wavOf(Buffer.alloc(32000), 16000), 1); }
 const begin = () => { setup ??= prepare().catch((e) => { console.error(e.message); state.step = 'error'; state.error = e.message; }).finally(() => { setup = null; }); };
@@ -44,6 +52,9 @@ const json = (s, x, code = 200) => { s.writeHead(code, { 'Content-Type': 'applic
 
 /** Puts what she really got to say into the talk so far. `heard` is how much of her sound was played, in ms. */
 function settle(heard) { if (!last) return; const h = heardOf(last.steps, heard ?? Infinity); last.entry.content = h.text; if (!h.text) history.splice(history.indexOf(last.entry), 1); last = null; }
+
+/** A very long talk is shortened rarely and by a lot, because after each cut the AI has to read everything again. */
+function trim() { const size = () => history.reduce((n, x) => n + x.content.length, 0); if (size() < 20000) return; while (history.length > 2 && (size() > 10000 || history[0].role !== 'user')) history.shift(); }
 
 async function turn(q, s, url) {
   const t0 = performance.now(); if (busy) { busy.abort(); await busy.over; }
@@ -61,7 +72,7 @@ async function turn(q, s, url) {
       if (r.steps.length) { const entry = { role: 'assistant', content: heardOf(r.steps, Infinity).text || '...' }; history.push(entry); last = { entry, steps: r.steps }; }
       if (me.signal.aborted) { s.end(); return; }
       emit({ t: 'done', times: { heard: heardAt, ...r.times }, ms: r.ms, leave: r.steps.some((x) => x.leave) });
-      while (history.length > 60) history.splice(0, 2);
+      trim();
     } catch (e) { if (!me.signal.aborted) { console.error(e.message); emit({ t: 'error', text: e.message }); } }
     s.end();
   } finally { if (busy === me) busy = null; over(); }
@@ -71,9 +82,8 @@ async function turn(q, s, url) {
 async function moments(j) {
   const swap = MOMENTS.moments.map(() => randomBytes(1)[0] & 1), runs = [];
   try {
-    await voice.open(HOME, voiceFile(MOMENTS.voice));
     for (const [k, ai] of AIS.entries()) {
-      j.note = 'Loading the next AI'; await brain.open(HOME, ai); runs[k] = [];
+      j.note = 'Loading the next AI'; await use(MOMENTS.voice, ai); runs[k] = [];
       for (const [i, m] of MOMENTS.moments.entries()) {
         if (j.stop.signal.aborted) return; j.note = ''; const h = [{ role: 'system', content: MOMENTS.card }], own = (m.setup ?? []).map(([role, content]) => ({ role, content })); if (own[0]?.role === 'assistant') h.push({ role: 'user', content: 'Tell me about yourself.' }); h.push(...own); const lines = [];
         for (const [note, now] of m.turns) {
@@ -111,9 +121,9 @@ const server = http.createServer(async (q, s) => {
     if (p === '/api/begin') { begin(); return json(s, {}); }
     if (p === '/api/turn') { if (state.step !== 'ready' || (job && !job.over)) return json(s, { error: 'She is not ready yet.' }, 409); return await turn(q, s, url); }
     if (p === '/api/cut') { busy?.abort(); await busy?.over; settle(Number(url.searchParams.get('heard')) || 0); return json(s, {}); }
-    if (p === '/api/fresh') { busy?.abort(); await busy?.over; history = []; last = null; return json(s, {}); }
+    if (p === '/api/fresh') { if (state.step !== 'ready' || (job && !job.over)) return json(s, { error: 'The two AIs are still busy with the comparison. Give them a moment.' }, 409); busy?.abort(); await busy?.over; history = []; last = null; await use(TALK.voice, AIS[0], TALK.card); return json(s, { ai: brain.which }); }
     if (p === '/api/moments') { if (state.step !== 'ready') return json(s, { error: 'She is not ready yet.' }, 409); if (url.searchParams.get('open') && (!job || job.error)) { busy?.abort(); await busy?.over; job = { done: 0, all: MOMENTS.moments.length * 2, stop: new AbortController() }; moments(job); } if (!job) return json(s, { error: 'Start it first.' }, 409); return json(s, { done: job.done, all: job.all, note: job.note, error: job.error, pairs: job.pairs }); }
-    if (p === '/api/hear-her') { const { text } = JSON.parse(await body(q, 4000)); s.writeHead(200, { 'Content-Type': 'application/octet-stream' }); for (const x of String(text).split(/\[[^\]]*\]/)) if (/\p{L}/u.test(x)) for await (const c of voice.say(x.trim())) s.write(c); return s.end(); }
+    if (p === '/api/hear-her') { const { text, who } = JSON.parse(await body(q, 4000)); await use(who === 'zofia' ? MOMENTS.voice : TALK.voice); s.writeHead(200, { 'Content-Type': 'application/octet-stream' }); for (const x of String(text).split(/\[[^\]]*\]/)) if (/\p{L}/u.test(x)) for await (const c of voice.say(x.trim())) s.write(c); return s.end(); }
     if (p === '/api/results') {
       const r = JSON.parse(await body(q, 200000)); const names = { gemma: 'Gemma 4 12B', qwen: 'Qwen3.5 9B', tiny: 'the tiny check AI' };
       if (job?.swap && r.picks) { const won = [0, 0], held = [0, 0], of = [0, 0]; r.picks.forEach((k, i) => { const w = job.swap[i]; if (k.pick === 'a') won[w]++; if (k.pick === 'b') won[1 - w]++; for (const [side, who] of [['heldA', w], ['heldB', 1 - w]]) if (typeof k[side] === 'boolean') { of[who]++; if (k[side]) held[who]++; } }); r.ais = AIS.map((a, k) => ({ name: names[a], felt_more_real: won[k], held_her_ground: held[k], times_he_insisted: of[k] })); }

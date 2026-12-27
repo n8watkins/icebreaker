@@ -24,11 +24,13 @@ export class Talk {
   /** What happened when, without any words he said. Shown in the numbers if a test goes wrong. */
   note(...x) { this.log.push([Math.round(performance.now()), ...x]); if (this.log.length > 400) this.log.shift(); }
   set(s) { if (this.state !== s) this.note(s); if (this.state !== s) { this.state = s; this.onstate?.(s); } }
-  frame(f) { this.ears.postMessage({ t: 'frame', f }); }
+  frame(f) { this.ears.postMessage({ t: 'frame', f, at: performance.now() }); }
   heard(e) {
     if (this.state === 'off') return; if (e.t !== 'voice') this.note(`ears ${e.t}`, e.why ?? '', Math.round((e.p ?? 0) * 100) / 100, e.voiced ?? 0);
     if (e.t === 'start') { this.over = this.busy; if (!this.busy) { this.set('hearing'); this.face?.glance(0, 0, 0.1); } }
     if (e.t === 'voice' && this.over && e.ms >= this.cutAfter && this.busy) this.cutIn();
+    // A short "mm-hm" that was over before she finished is not an answer. A short "yes" after her question is.
+    if (e.t === 'end' && this.over && !this.busy && e.voiced < this.cutAfter && e.lastVoice < (this.doneAt ?? 0) + 100) { this.over = false; return; }
     if (e.t === 'end') { if (this.busy) { if (e.voiced < this.cutAfter) return; this.cutIn(); } this.over = false; this.answer(e); }
   }
   get busy() { return !!this.cur; }
@@ -37,7 +39,7 @@ export class Talk {
     // He paused, she was about to answer, and he went on: both parts are one thing he said.
     let pcm = e.pcm; const again = this.carry; this.carry = null;
     if (again) { const gap = 4800; pcm = new Int16Array(again.length + gap + e.pcm.length); pcm.set(again); pcm.set(e.pcm, again.length + gap); }
-    const c = this.cur = { pcm, stopped: performance.now() - e.quiet, quiet: e.quiet, why: e.why, stop: new AbortController() }; this.set('thinking'); this.face && (this.face.smileTarget = 0.3); this.face?.glance(6, 4, 0.5);
+    const c = this.cur = { pcm, stopped: e.lastVoice, quiet: Math.round(performance.now() - e.lastVoice), why: e.why, stop: new AbortController() }; this.set('thinking'); this.face && (this.face.smileTarget = 0.3); this.face?.glance(6, 4, 0.5);
     try {
       await this.cutting; this.sp.begin(); const r = await api(again ? 'turn?again=1' : 'turn', { body: pcm, signal: c.stop.signal, raw: true });
       for await (const [type, b] of parts(r)) {
@@ -45,14 +47,14 @@ export class Talk {
         if (type === 2) { c.started = true; this.sp.push(new Int16Array(b.buffer, b.byteOffset, b.length >> 1)); continue; }
         const x = JSON.parse(new TextDecoder().decode(b));
         if (x.t === 'heard') { c.said = x.text; this.onheard?.(x.text); } else if (x.t === 'say') { c.gotSay = true; this.cues.push(x); (c.she ??= []).push(x.text); } else if (x.t === 'laugh') this.cues.push(x);
-        else if (x.t === 'done') { c.times = x.times; c.leave = x.leave; c.done = true; if (x.empty || !c.started) { this.note('nothing to answer'); this.cur = null; this.set('listening'); return; } this.sp.end(); } else if (x.t === 'error') throw new Error(x.text);
+        else if (x.t === 'done') { c.times = x.times; c.leave = x.leave; c.done = true; if (x.empty || !c.started) { this.note('nothing to answer'); this.cur = null; this.set('listening'); if (x.leave) this.onend?.(c); return; } this.sp.end(); } else if (x.t === 'error') throw new Error(x.text);
       }
       if (!c.done && this.cur === c) throw new Error('Her answer broke off.');
     } catch (err) { if (this.cur !== c) return; this.note('trouble', err.message); this.sp.cut(); this.cur = null; this.cues = []; this.set('listening'); this.onerror?.(err.message); }
   }
   tick() { const p = this.sp.played; while (this.cues.length && this.cues[0].at <= p + 40 && this.sp.on) { const x = this.cues.shift(); if (x.t === 'laugh') this.face?.laugh(x.size, x.ms / 1000); else this.online?.(x.text); } }
   keep(c) { if (c.kept) return; c.kept = true; this.turns.push({ wait: c.wait === undefined ? null : Math.round(c.wait), quiet: c.quiet, why: c.why, ...c.times, gaps: this.sp.gaps, cut: !!c.cut }); this.onturn?.(c); }
-  finish() { const c = this.cur; if (!c?.done) return; this.keep(c); this.cur = null; this.cues = []; this.set('listening'); this.face && (this.face.smileTarget = 0.12); this.onend?.(c); }
+  finish() { const c = this.cur; if (!c?.done) return; this.doneAt = performance.now(); this.keep(c); this.cur = null; this.cues = []; this.set('listening'); this.face && (this.face.smileTarget = 0.12); this.onend?.(c); }
   start() { this.set('listening'); }
   async stop() { if (this.cur) this.cutIn(); this.carry = null; this.set('off'); this.ears.postMessage({ t: 'reset' }); this.online?.(''); await this.cutting; }
   /** Plays a recorded question into her ears at normal speed, as if the microphone had heard it, and waits for the answer to start. */

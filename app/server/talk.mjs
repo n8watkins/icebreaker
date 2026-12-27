@@ -1,9 +1,12 @@
 // One reply: ask the AI, cut its words into sentences, speak each one while the next is still being written.
 import { Splitter } from './text.mjs';
 
-export async function* ask(brain, messages, signal, { seed, temperature = 1 } = {}) {
+/** Each AI with the settings its own makers advise. */
+const TASTE = { qwen: { temperature: 0.7, top_p: 0.8, top_k: 20, min_p: 0 }, other: { temperature: 1, top_p: 0.95, top_k: 64 } };
+
+export async function* ask(brain, messages, signal, { seed } = {}) {
   const r = await fetch(`${brain.base}/v1/chat/completions`, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...brain.headers },
-    body: JSON.stringify({ messages, stream: true, max_tokens: 140, temperature, top_p: 0.95, top_k: 64, seed, cache_prompt: true, chat_template_kwargs: { enable_thinking: false } }) });
+    body: JSON.stringify({ messages, stream: true, max_tokens: 140, ...(TASTE[brain.which] ?? TASTE.other), seed, cache_prompt: true, chat_template_kwargs: { enable_thinking: false } }) });
   if (!r.ok) throw new Error(`Her AI answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
   const dec = new TextDecoder(); let buf = '';
   for await (const c of r.body) {

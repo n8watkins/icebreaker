@@ -85,17 +85,22 @@ function Get-Browser {
 }
 
 function Get-CardMemory([int[]]$ids) {
-  # What our programs hold on the graphics card, and what the card borrowed from normal memory.
+  # What our programs hold on the graphics card, and what the card borrowed from normal memory. Nothing back means it could not be read.
   try {
-    $c = (Get-Counter -Counter '\GPU Process Memory(*)\Dedicated Usage', '\GPU Process Memory(*)\Shared Usage' -ErrorAction Stop).CounterSamples
+    $c = @((Get-Counter -Counter '\GPU Process Memory(*)\Dedicated Usage', '\GPU Process Memory(*)\Shared Usage' -ErrorAction SilentlyContinue).CounterSamples | Where-Object { $_ -and $_.Status -eq 0 })
+    if (-not $c.Count) { return $null }
     $d = 0; $s = 0
     foreach ($x in $c) { if ($x.InstanceName -match '^pid_(\d+)_' -and $ids -contains [int]$Matches[1]) { if ($x.Path -like '*dedicated usage') { $d += $x.CookedValue } else { $s += $x.CookedValue } } }
     return @([math]::Round($d / 1MB), [math]::Round($s / 1MB))
-  } catch { return @(0, 0) }
+  } catch { return $null }
 }
 
-$code = 0; $server = $null; $window = $null
+$code = 0; $server = $null; $window = $null; $first = $false
+$only = New-Object Threading.Mutex($true, 'Local\Icebreaker', [ref]$first)
 try {
+  if (-not $first) { throw 'Icebreaker is already running. Look for its window.' }
+  $lost = @('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'vcomp140.dll' | Where-Object { -not (Test-Path (Join-Path $env:SystemRoot "System32\$_")) })
+  if ($lost.Count) { throw 'Your PC misses a free Microsoft part that her programs need. Install it from https://aka.ms/vs/17/release/vc_redist.x64.exe and start again.' }
   Write-Host ''
   Write-Host '  Icebreaker is starting. Keep this black window open. Closing it closes everything.' -ForegroundColor Cyan
   Write-Host ''
@@ -119,16 +124,16 @@ try {
   $window = Start-Process -FilePath $browser -ArgumentList $flags -PassThru
   $null = $window.Handle
 
-  $most = 0; $card = 0; $shared = 0; $n = 0; $began = Get-Date
+  $most = 0; $card = 0; $shared = 0; $borrowed = 0; $measured = $false; $n = 0; $began = Get-Date
   while (-not $window.HasExited) {
     if ($server.HasExited) { throw 'Icebreaker stopped by itself. The reason may be a few lines up.' }
     if ($CheckSeconds -and ((Get-Date) - $began).TotalSeconds -gt $CheckSeconds) { $null = $window.CloseMainWindow(); Start-Sleep 3; if (-not $window.HasExited) { $window.Kill() }; break }
     $ids = [IceJob]::Members(); $sum = 0; foreach ($id in $ids) { $sum += [IceJob]::Memory($id) }
     $now = [math]::Round($sum / 1MB)
-    if ($n % 5 -eq 0) { $g = Get-CardMemory $ids; $card = [math]::Max($card, $g[0]); $shared = $g[1] }
+    if ($n % 5 -eq 0) { $g = Get-CardMemory $ids; if ($g) { $measured = $true; $card = [math]::Max($card, $g[0]); $shared = $g[1]; $borrowed = [math]::Max($borrowed, $shared) } }
     $most = [math]::Max($most, $now + $shared); $n++
-    $text = @{ now_mb = $now + $shared; most_mb = $most; card_mb = $card; card_borrowed_mb = $shared } | ConvertTo-Json -Compress
-    [IO.File]::WriteAllText("$memFile.new", $text); Move-Item -Force "$memFile.new" $memFile
+    $text = @{ now_mb = $now + $shared; most_mb = $most; card_mb = $card; card_borrowed_mb = $borrowed; card_measured = $measured } | ConvertTo-Json -Compress
+    try { [IO.File]::WriteAllText("$memFile.new", $text); Move-Item -Force "$memFile.new" $memFile } catch { } # the page may be reading it, the next round writes it
     Start-Sleep -Seconds 2
   }
 
@@ -146,17 +151,19 @@ try {
   $diff = [math]::Round(($freeBefore - [IceJob]::Free()) / 1MB)
   Write-Host ''
   Write-Host ("  Most memory she used: {0:N1} GB (goal: under 4 GB)" -f ($most / 1000))
+  if (-not $measured) { Write-Host '  The graphics card could not be measured, so that number may be too low.' -ForegroundColor Yellow }
   if ($card) { Write-Host ("  On the graphics card: {0:N1} GB" -f ($card / 1000)) }
   if ($names) { Write-Host "  These did not close by themselves, so I closed them: $names" -ForegroundColor Yellow } else { Write-Host '  Everything closed by itself. Nothing is left running.' -ForegroundColor Green }
   if ($diff -gt 300) { Write-Host "  Your PC has $diff MB less free memory than before. Other programs may explain that." -ForegroundColor Yellow } else { Write-Host '  Your PC has its memory back.' -ForegroundColor Green }
   [IO.File]::WriteAllText((Join-Path $dataHome 'closing.json'), (@{ most_mb = $most; card_mb = $card; closed_late = $names; memory_not_back_mb = $diff } | ConvertTo-Json -Compress))
   Write-Host ''
 } catch {
-  $code = 1
+  $code = 3
   Write-Host ''
   Write-Host "  $($_.Exception.Message)" -ForegroundColor Red
   Write-Host ''
 }
+if ($first) { $only.ReleaseMutex() }; $only.Dispose()
 if (-not $Check) { Read-Host '  Press Enter to close this window' | Out-Null }
 # Ends every program that is still in the job, this one last.
 [Environment]::Exit($code)

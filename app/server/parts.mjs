@@ -31,6 +31,7 @@ async function fetchOne(home, p, tick, signal) {
   const target = path.join(home, p.to), tmp = path.join(home, 'incoming', p.id);
   mkdirSync(path.dirname(tmp), { recursive: true }); mkdirSync(path.dirname(target), { recursive: true });
   for (let attempt = 0; ; attempt++) {
+    const had = existsSync(tmp) ? statSync(tmp).size : 0;
     try {
       let at = existsSync(tmp) ? statSync(tmp).size : 0;
       if (at > p.bytes) { rmSync(tmp); at = 0; }
@@ -53,6 +54,7 @@ async function fetchOne(home, p, tick, signal) {
       if (p.unpack) { rmSync(target, { recursive: true, force: true }); await unpack(tmp, target, p.unpack); rmSync(tmp); } else { rmSync(target, { force: true }); renameSync(tmp, target); }
       mkdirSync(path.join(home, 'have'), { recursive: true }); writeFileSync(markOf(home, p), p.sha256); return;
     } catch (e) {
+      if (existsSync(tmp) && statSync(tmp).size > had + 1e7) attempt = 0; // it is getting somewhere, so keep going
       if (signal.aborted || e.code === 'ENOSPC' || attempt >= 5) throw e;
       tick(p, null, `${e.message} Trying again.`);
       await new Promise((ok) => setTimeout(ok, e.wait || 2000 * 2 ** attempt));

@@ -11,9 +11,9 @@ It runs on your own Windows PC, in Chrome, with nothing to pay per talk.
 
 ## Running the test
 
-You need Windows 11, Chrome, a graphics card with 16 GB, about 15 GB of free disk space, and a `voices` folder. The voices are private, so they aren't in this repo.
+You need Windows 11, Chrome, a graphics card with 16 GB (AMD: driver 26.9.2 or newer), about 15 GB of free disk space, and a `voices` folder. The voices are private, so they aren't in this repo.
 
-1. Put the `voices` folder next to `Start Icebreaker.bat`.
+1. Unpack the zip, and put the `voices` folder next to `Start Icebreaker.bat`.
 2. Double-click `Start Icebreaker.bat`. A black window opens, then the app.
 3. Click **Start the download**. It fetches about 13 GB, once, and checks every file.
 4. Do tests 1 and 2, then talk to her.

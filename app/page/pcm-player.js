@@ -20,7 +20,7 @@ class PcmPlayer extends AudioWorkletProcessor {
   process(_, outs) {
     const out = outs[0][0], tap = outs[1][0]; const n = out.length;
     if (!this.on && (this.w - this.r >= this.start || (this.ended && this.w > this.r))) { this.on = true; this.port.postMessage({ t: 'start', at: currentTime }); }
-    if (!this.on) return true;
+    if (!this.on) { if (this.ended && this.r >= this.w) { this.ended = false; this.port.postMessage({ t: 'done', at: currentTime }); } return true; }
     for (let i = 0; i < n; i++) {
       if (this.cut > 0) {
         const g = this.cut / this.fade; const s = this.r < this.wAtClear ? this.ring[this.r % this.cap] : 0;
@@ -29,7 +29,7 @@ class PcmPlayer extends AudioWorkletProcessor {
         continue;
       }
       if (this.r >= this.w) { // ran dry
-        this.on = false; this.port.postMessage({ t: this.ended ? 'done' : 'underrun', at: currentTime + i / sampleRate, played: this.r }); break;
+        this.on = false; this.port.postMessage({ t: this.ended ? 'done' : 'underrun', at: currentTime + i / sampleRate, played: this.r }); this.ended = false; break;
       }
       out[i] = this.ring[this.r % this.cap];
       const a = this.r + this.look; tap[i] = a < this.w ? this.ring[a % this.cap] : 0;

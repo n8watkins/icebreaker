@@ -16,5 +16,6 @@ try {
   await page.getByRole('button', { name: 'Show the numbers' }).click(); await until((h) => /numbers/.test(h), 30, 'Numbers'); await shot('numbers'); const r = await page.evaluate(() => window.results); writeFileSync(`${out}/numbers.json`, JSON.stringify(r, null, 1)); console.log(JSON.stringify({ ...r, picks: undefined, speed: { ...r.speed, rows: r.speed.rows } }));
   if (r.speed.answers < 3) bad.push('Not every question was answered.');
   if (bad.length) throw new Error(bad.join('\n')); console.log('All good.');
+} catch (e) { console.log((await page.evaluate(() => [...(window.talk?.log ?? []).map((x) => x.join(' ')), JSON.stringify(window.talk?.turns)].join('\n')).catch(() => ''))); throw e;
 } finally { try { const s = await b.newBrowserCDPSession(); await s.send('Browser.close'); } catch { /* already closing */ } }
 process.exit(0);

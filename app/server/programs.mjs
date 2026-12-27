@@ -1,6 +1,6 @@
 // Starts and stops the three helper programs. Each one listens only on this computer, on a port picked at random.
 import { spawn } from 'node:child_process';
-import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import net from 'node:net';
 import path from 'node:path';
@@ -21,17 +21,17 @@ class Program {
   constructor(name) { this.name = name; }
   async start(home, dir, bin, args, { env = {}, probe, wait = 60000 }) {
     await this.stop();
-    const file = existsSync(dir) && find(dir, exe(bin)); if (!file) throw new Error(`${exe(bin)} is missing. Start the set-up again.`);
+    const file = existsSync(dir) && find(dir, exe(bin)); if (!file) { rmSync(dir, { recursive: true, force: true }); throw new Error(`${exe(bin)} is gone. Your antivirus may have removed it. "Try again" fetches it once more.`); }
     mkdirSync(path.join(home, 'logs'), { recursive: true });
     const log = createWriteStream(path.join(home, 'logs', `${this.name}.log`)); let tail = '';
     const c = spawn(file, args, { cwd: path.dirname(file), env: { ...cleanEnv(), ...env }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     this.child = c; this.gone = false; this.base = `http://127.0.0.1:${this.port}`;
     for (const s of [c.stdout, c.stderr]) s.on('data', (d) => { tail = (tail + d).slice(-4000); log.write(d); });
-    this.ended = new Promise((ok) => { c.on('error', (e) => { this.gone = true; tail += e.message; ok(); }); c.on('close', () => { this.gone = true; log.end(); ok(); }); });
+    this.ended = new Promise((ok) => { c.on('error', (e) => { this.gone = true; tail += e.message; ok(); }); c.on('close', () => { this.gone = true; log.end(); ok(); }); c.on('exit', (code) => { this.code = code; }); });
     const t0 = Date.now();
     for (;;) {
       if (this.child !== c) throw new Error(`${this.name} was stopped while starting.`);
-      if (this.gone) throw new Error(`${this.name} stopped while starting. Its last words: ${tail.trim().split('\n').slice(-3).join(' ').slice(-400)}`);
+      if (this.gone) throw new Error(`${this.name} stopped while starting. Its last words: ${tail.trim().split('\n').slice(-3).join(' ').slice(-400) || `none (code ${this.code})`}`);
       try { if ((await fetch(this.base + probe, { signal: AbortSignal.timeout(1500), headers: this.headers ?? {} })).status === 200) return Date.now() - t0; } catch { /* not up yet */ }
       if (Date.now() - t0 > wait) { await this.stop(); throw new Error(`${this.name} took too long to start.`); }
       await sleep(150);
@@ -49,7 +49,7 @@ export class Brain extends Program {
   constructor() { super('her AI'); this.key = randomBytes(16).toString('hex'); this.headers = { Authorization: `Bearer ${this.key}` }; }
   async open(home, which) {
     this.port = await freePort(); this.which = which; const cpu = process.env.ICEBREAKER_CPU === '1';
-    const args = ['-m', path.join(home, 'models', `${which}.gguf`), '--host', '127.0.0.1', '--port', String(this.port), '-c', which === 'tiny' ? '4096' : '8192', '-np', '1', '--cache-ram', '0', '--ctx-checkpoints', '8', '--load-mode', 'none', '--fit', 'off', '--jinja', '--reasoning', 'off', '--no-webui'];
+    const args = ['-m', path.join(home, 'models', `${which}.gguf`), '--host', '127.0.0.1', '--port', String(this.port), '-c', which === 'tiny' ? '4096' : '8192', '-np', '1', '--cache-ram', '0', '--ctx-checkpoints', '2', '--load-mode', 'none', '--fit', 'off', '--jinja', '--reasoning', 'off', '--no-webui'];
     args.push(...(cpu ? ['-ngl', '0'] : ['-ngl', 'all']));
     return this.start(home, path.join(home, 'llama'), 'llama-server', args, { env: { LLAMA_API_KEY: this.key }, probe: '/health', wait: 240000 });
   }

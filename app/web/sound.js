@@ -11,6 +11,7 @@ export class Speaker {
     s.node.port.onmessage = ({ data: e }) => {
       if (e.t === 'start') { s.on = true; s.at = e.at; const now = performance.now() + (e.at - ctx.currentTime) * 1000 + (ctx.outputLatency || ctx.baseLatency || 0) * 1000; s.onstart?.(now); }
       else if (s.on) { s.on = false; s.before += (e.at - s.at) * 1000; if (e.t === 'underrun') s.gaps++; if (e.t !== 'underrun') s.onstop?.(e.t); }
+      else if (e.t === 'done') s.onstop?.(e.t); // her sound had run out before the server said it was the end
     };
     return s;
   }
