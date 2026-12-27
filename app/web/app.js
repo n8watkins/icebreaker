@@ -24,6 +24,7 @@ async function setup() {
   let asked = false, bar, what, note;
   for (;;) {
     let s; try { s = await api('state'); } catch (e) { show(h1('The connection to Icebreaker is gone'), p('Close this window and start it again.')); return; }
+    if (s.check) mouth.fps = 2; // the automatic check runs on a machine without a graphics card
     if (s.step === 'ready') return home();
     if (!s.voices) { show(h1('Her voices are missing'), p('Put the "voices" folder right next to "Start Icebreaker.bat", then close this window and start again.')); return; }
     if (s.step === 'error') { asked = false; await new Promise((ok) => show(h1('The set-up stopped'), p(s.error), p('Nothing is lost. It goes on from where it stopped.', 'soft'), button('Try again', async () => { await api('begin'); ok(); }, true))); await wait(400); bar = null; continue; }
@@ -50,7 +51,7 @@ async function speed() {
   await wake(); const { ai } = await api('fresh'); const bar = el('progress', { max: ASK.length, value: 0 }), now = p('Recording the questions'); show(h1('Measuring her speed'), p('Leave this window open and in front. The questions are not played out loud, you only hear her.'), now, bar, p('', 'soft')); panel.lastChild.id = 'trouble'; const check = (await api('state')).check, ask = check ? ASK.slice(0, 3) : ASK, qs = []; bar.max = ask.length * 2;
   for (const q of ask) { const pcm = new Int16Array(await (await api('hear-her', { body: JSON.stringify({ text: q }), raw: true })).arrayBuffer()); qs.push(await to16k(pcm)); bar.value++; }
   talk.turns = []; talk.start(); const rows = [];
-  try { for (const [i, q] of qs.entries()) { now.textContent = `"${ask[i]}"`; rows.push(await talk.play(q)); bar.value++; await wait(500); } } finally { await talk.stop(); await api('fresh'); }
+  try { for (const [i, q] of qs.entries()) { now.textContent = `"${ask[i]}"`; rows.push(await talk.play(q, check ? { limit: 150000, silence: 60 } : {})); bar.value++; await wait(500); } } finally { await talk.stop(); await api('fresh'); }
   const w = rows.map((r) => r.wait).filter((x) => x !== null); if (!w.length) throw new Error('She did not answer any question. Close this window and start again.'); result.speed = { ai, questions: ask.length, answers: w.length, half_within_ms: at(w, 0.5), nine_in_ten_within_ms: at(w, 0.9), gaps_in_her_sound: rows.reduce((n, r) => n + r.gaps, 0), rows }; done.speed = true; home();
 }
 

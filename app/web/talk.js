@@ -58,14 +58,14 @@ export class Talk {
   start() { this.set('listening'); }
   async stop() { if (this.cur) this.cutIn(); this.carry = null; this.set('off'); this.ears.postMessage({ t: 'reset' }); this.online?.(''); await this.cutting; }
   /** Plays a recorded question into her ears at normal speed, as if the microphone had heard it, and waits for the answer to start. */
-  async play(a, { hold = 1500, limit = 60000 } = {}) {
+  async play(a, { hold = 1500, limit = 60000, silence = 8 } = {}) {
     const t0 = performance.now(); let n = this.turns.length, k = 0, seen; const quiet = new Float32Array(512);
     for (;;) {
       while (k * 32 <= performance.now() - t0) { const f = a.slice(k * 512, k * 512 + 512); if (f.length === 512) this.frame(f); else this.frame(quiet.slice()); k++; }
       while (this.turns.length > n) { const x = this.turns[n++]; if (x.wait !== null) return x; } // a pause in the question may have started an answer too early
       if (this.cur?.wait !== undefined && !seen) seen = performance.now();
       if (seen && performance.now() - seen > hold && this.cur) { this.cutIn(); await this.cutting; this.carry = null; this.set('listening'); return this.turns.at(-1); }
-      if (performance.now() - t0 > limit || (this.state === 'listening' && !this.cur && k * 512 > a.length + 16000 * 8)) { if (this.cur) { this.cutIn(); await this.cutting; this.set('listening'); } this.carry = null; return { wait: null, missed: true, gaps: 0 }; } await wait(12);
+      if (performance.now() - t0 > limit || (this.state === 'listening' && !this.cur && k * 512 > a.length + 16000 * silence)) { if (this.cur) { this.cutIn(); await this.cutting; this.set('listening'); } this.carry = null; return { wait: null, missed: true, gaps: 0 }; } await wait(12);
     }
   }
 }

@@ -20,6 +20,6 @@ export async function showHer(canvas, mouth) {
   const face = new Face(av); for (let i = 0; i < 90; i++) face.update(1 / 60, { still: true });
   const fit = () => { const [w, h] = size(); st.renderer.setSize(w, h, true); st.camera.aspect = w / h; frameUpperBody(st, av, { span: 0.56, drop: 0.045 }); }; fit(); new ResizeObserver(fit).observe(box);
   let then = performance.now(), due = 0;
-  const draw = (now) => { requestAnimationFrame(draw); if (now < due) return; due = now + 1000 / 60 - 4; const dt = Math.min(0.1, (now - then) / 1000); then = now; const m = mouth.now?.(); if (m) face.mouth = m; face.update(dt); st.renderer.render(st.scene, st.camera); };
+  const draw = (now) => { requestAnimationFrame(draw); if (now < due) return; due = now + 1000 / (mouth.fps ?? 60) - 4; const dt = Math.min(0.1, (now - then) / 1000); then = now; const m = mouth.now?.(); if (m) face.mouth = m; face.update(dt); st.renderer.render(st.scene, st.camera); };
   requestAnimationFrame(draw); return face;
 }

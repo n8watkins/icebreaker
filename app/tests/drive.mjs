@@ -8,7 +8,7 @@ const title = () => page.locator('h1').first().innerText(), until = async (f, se
 try {
   const first = await until((h) => /downloads|awake/.test(h), 120, 'Starting'); if (/downloads/.test(first)) await page.getByRole('button', { name: 'Start the download' }).click();
   await until((h) => /awake/.test(h), 500, 'Set-up'); await wait(1500); await shot('awake');
-  await page.getByRole('button', { name: 'Measure her speed' }).click(); await until((h) => /awake/.test(h), 280, 'Speed test'); console.log('speed test done');
+  await page.getByRole('button', { name: 'Measure her speed' }).click(); await until((h) => /awake/.test(h), 520, 'Speed test'); console.log('speed test done');
   await page.getByRole('button', { name: 'Start comparing' }).click(); await until((h) => !/awake|playing/.test(h), 400, 'Ten moments'); await shot('pair');
   for (let i = 0; i < 40 && !/everything I need/.test(await title()); i++) { for (const r of await page.locator('.reply .row').all()) await r.getByRole('button', { name: 'Yes' }).click(); await page.getByRole('button', { name: 'A', exact: true }).click(); await page.getByRole('button', { name: /^(Next|Finish)$/ }).click(); await wait(60); }
   console.log('ten moments done');
