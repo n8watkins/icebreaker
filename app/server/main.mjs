@@ -12,6 +12,7 @@ const APP = path.dirname(path.dirname(fileURLToPath(import.meta.url))), HOME = p
 if (!HOME) { console.error('ICEBREAKER_HOME is not set. Start this with "Start Icebreaker.bat".'); process.exit(2); }
 const CHECK = process.env.ICEBREAKER_CHECK === '1', AIS = CHECK ? ['tiny', 'tiny'] : ['gemma', 'qwen'];
 const read = (f) => JSON.parse(readFileSync(path.join(APP, 'data', f), 'utf8')), TALK = read('talk.json'), MOMENTS = read('moments.json');
+if (CHECK) MOMENTS.moments = MOMENTS.moments.filter((m) => ['brag', 'dull', 'insists1'].includes(m.id)); // the automatic check only needs a few
 const VOICES = [path.join(APP, '..', 'voices'), path.join(HOME, 'voices')].find((d) => existsSync(path.join(d, 'mariana.safetensors'))) ?? null;
 const key = randomBytes(18).toString('base64url'), port = Number(process.env.ICEBREAKER_PORT) || await freePort(), self = `http://127.0.0.1:${port}`;
 const brain = new Brain(), ears = new Ears(), voice = new Voice();
@@ -75,9 +76,10 @@ async function moments(j) {
       j.note = 'Loading the next AI'; await brain.open(HOME, ai); runs[k] = [];
       for (const [i, m] of MOMENTS.moments.entries()) {
         if (j.stop.signal.aborted) return; j.note = ''; const h = [{ role: 'system', content: MOMENTS.card }], own = (m.setup ?? []).map(([role, content]) => ({ role, content })); if (own[0]?.role === 'assistant') h.push({ role: 'user', content: 'Tell me about yourself.' }); h.push(...own); const lines = [];
-        for (const [note, line] of m.turns) {
+        for (const [note, now] of m.turns) {
+          const line = h.at(-1).role === 'user' ? `${h.pop().content} ${now}` : now; // two lines from him in a row count as one
           const steps = await replyText(brain, [...h, { role: 'user', content: note ? `${line}\n\n(How you feel right now: ${note})` : line }], { seed: 7 }, j.stop.signal);
-          const she = steps.map((x) => (x.say ?? (x.laugh ? '[laughs]' : '[leaves]'))).join(' ') || '...'; h.push({ role: 'user', content: line }, { role: 'assistant', content: she.replace('[laughs]', '[laughter]') }); lines.push({ he: line, she });
+          const she = steps.map((x) => (x.say ?? (x.laugh ? '[laughs]' : '[leaves]'))).join(' ') || '...'; h.push({ role: 'user', content: line }, { role: 'assistant', content: she.replace('[laughs]', '[laughter]') }); lines.push({ he: now, she });
         }
         runs[k][i] = lines; j.done++;
       }
@@ -110,7 +112,7 @@ const server = http.createServer(async (q, s) => {
     if (p === '/api/turn') { if (state.step !== 'ready' || (job && !job.over)) return json(s, { error: 'She is not ready yet.' }, 409); return await turn(q, s, url); }
     if (p === '/api/cut') { busy?.abort(); await busy?.over; settle(Number(url.searchParams.get('heard')) || 0); return json(s, {}); }
     if (p === '/api/fresh') { busy?.abort(); await busy?.over; history = []; last = null; return json(s, {}); }
-    if (p === '/api/moments') { if (state.step !== 'ready') return json(s, { error: 'She is not ready yet.' }, 409); if (!job || job.error) { busy?.abort(); await busy?.over; job = { done: 0, all: MOMENTS.moments.length * 2, stop: new AbortController() }; moments(job); } return json(s, { done: job.done, all: job.all, note: job.note, error: job.error, pairs: job.pairs }); }
+    if (p === '/api/moments') { if (state.step !== 'ready') return json(s, { error: 'She is not ready yet.' }, 409); if (url.searchParams.get('open') && (!job || job.error)) { busy?.abort(); await busy?.over; job = { done: 0, all: MOMENTS.moments.length * 2, stop: new AbortController() }; moments(job); } if (!job) return json(s, { error: 'Start it first.' }, 409); return json(s, { done: job.done, all: job.all, note: job.note, error: job.error, pairs: job.pairs }); }
     if (p === '/api/hear-her') { const { text } = JSON.parse(await body(q, 4000)); s.writeHead(200, { 'Content-Type': 'application/octet-stream' }); for (const x of String(text).split(/\[[^\]]*\]/)) if (/\p{L}/u.test(x)) for await (const c of voice.say(x.trim())) s.write(c); return s.end(); }
     if (p === '/api/results') {
       const r = JSON.parse(await body(q, 200000)); const names = { gemma: 'Gemma 4 12B', qwen: 'Qwen3.5 9B', tiny: 'the tiny check AI' };

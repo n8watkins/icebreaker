@@ -56,7 +56,7 @@ async function speed() {
 
 async function hearHer(text, b) { b.disabled = true; try { await wake(); const r = await api('hear-her', { body: JSON.stringify({ text }), raw: true }), a = await r.arrayBuffer(); speaker.begin(); const over = new Promise((ok) => { speaker.onstop = ok; }), old = talk.finish.bind(talk); speaker.push(new Int16Array(a)); speaker.end(); await Promise.race([over, wait(a.byteLength / 48 + 1500)]); speaker.onstop = old; } finally { b.disabled = false; } }
 async function moments() {
-  await wake(); if (talk.state !== 'off') await talk.stop(); let s = await api('moments'); const bar = el('progress', { max: s.all, value: 0 }), note = p('', 'soft'); show(h1('They are playing the moments'), p('Each AI plays Zofia, a dry and direct woman of 34. You see their answers side by side when both are done.'), bar, note);
+  await wake(); if (talk.state !== 'off') await talk.stop(); let s = await api('moments?open=1'); const bar = el('progress', { max: s.all, value: 0 }), note = p('', 'soft'); show(h1('They are playing the moments'), p('Each AI plays Zofia, a dry and direct woman of 34. You see their answers side by side when both are done.'), bar, note);
   while (!s.pairs) { if (s.error) throw new Error(s.error); bar.value = s.done; note.textContent = s.note || `${s.done} of ${s.all}`; await wait(800); s = await api('moments'); }
   const picks = s.pairs.map(() => ({}));
   for (const [i, m] of s.pairs.entries()) await new Promise((ok) => {
