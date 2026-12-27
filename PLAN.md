@@ -4,7 +4,7 @@ Practise talking to women out loud. An anime-style woman on screen listens, answ
 
 It runs on your own Windows PC, in Chrome, and a talk costs nothing.
 
-**Status: planning.** There is no app yet. Step 1 is a listening test, because the accents are the least certain part.
+**Status: step 2.** The voices are picked, and there is a test kit to run on your PC. See the [README](README.md).
 
 ## What it's like to use
 
@@ -229,7 +229,7 @@ Each step ends with something you can try.
 
 ## What it needs from you
 
-- **Your yes.** No app gets built until you approve this plan.
+- **Your yes.** No app gets built until you approve this plan. Given on 27 December 2026.
 - **Your ears,** for steps 1 and 2. In step 1 you hear each voice through Pocket TTS, the tool she'll talk with, because that's where an accent can fade.
 - **A free Hugging Face account,** for step 1. That's the site Pocket TTS comes from. To copy a voice you have to log in, accept its terms and share your account details. Talks never need the login.
 - **The five faces.** You make them in VRoid Studio, see [Making your own](#making-your-own), with the settings for each woman written out for you. Mariana's has to be ready for step 3, the other four for step 5. Only step 2 uses a stand-in, and it has to look clearly adult. None of the free sample women did, so it gets changed first.
