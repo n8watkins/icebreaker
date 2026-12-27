@@ -31,7 +31,7 @@ jobs:
         shell: powershell
         run: |
           $s = Start-Process cmd.exe -ArgumentList '/c ""Start Icebreaker.bat" -Check -CheckSeconds 1200 > D:\out\starter.txt 2>&1"' -PassThru; $null = $s.Handle
-          node app/tests/drive.mjs; $drive = $LASTEXITCODE
+          cmd /c "node app\tests\drive.mjs > D:\out\clicks.txt 2>&1"; $drive = $LASTEXITCODE
           $null = $s.WaitForExit(60000); Get-Content D:\out\starter.txt; Get-Content "$env:ICEBREAKER_HOME\closing.json"
           if ($drive -ne 0) { exit 1 }
           if (-not $s.HasExited -or $s.ExitCode -ne 0) { throw 'The starter did not finish cleanly.' }
@@ -48,6 +48,13 @@ jobs:
           $chrome = @(Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.CommandLine -like '*ice-home*' })
           if ((& $ours).Count -or $chrome.Count) { throw 'Something stayed behind.' }
           'Nothing stayed behind.'
+      - name: Say what happened
+        if: always()
+        shell: bash
+        run: |
+          for f in /d/out/starter.txt /d/out/clicks.txt /d/out/numbers.json /d/ice-home/closing.json /d/ice-home/memory.json /d/ice-home/logs/*.log; do
+            [ -f "$f" ] && echo "::notice title=$(basename "$f")::$(tail -c 2500 "$f" | tr -d '\r' | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+          done; true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: seen-on-windows, path: 'D:\out', retention-days: 7 }
