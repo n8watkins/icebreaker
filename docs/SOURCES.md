@@ -59,7 +59,7 @@ Each voice is made once, before the first talk, and stays on your PC. Nothing is
 | Voice | For | What we know about permission | Credit |
 |---|---|---|---|
 | Invented voices | Kayla, Hélène and Zofia, backup for Mariana | Copies nobody | None |
-| [Kyutai's donated voices](https://huggingface.co/kyutai/tts-voices) | Mariana | The clearest yes. Every donor [read aloud](https://github.com/kyutai-labs/unmute/blob/main/unmute/tts/voice_donation.py) "I consent to my voice being used for voice cloning." Public domain (CC0). Donors can change their mind, and anyone using a clip has to keep checking the list. If a clip goes, the voice we made from it goes too | Unmute Voice Donation Project |
+| [Kyutai's donated voices](https://huggingface.co/kyutai/tts-voices) | Mariana ("Andrea") | The clearest yes. Every donor [read aloud](https://github.com/kyutai-labs/unmute/blob/main/unmute/tts/voice_donation.py) "I consent to my voice being used for voice cloning." Public domain (CC0). Donors can change their mind, and anyone using a clip has to keep checking the list. If a clip goes, the voice we made from it goes too | Unmute Voice Donation Project |
 | [Jenny](https://github.com/dioco-group/jenny-tts-dataset) | Aoife | Recorded for computer voices. The licence covers apps that speak with her voice, as long as they name her | "Jenny (Dioco)", shown in the app |
 | [Gosia](https://github.com/OHF-Voice/voice-datasets) | Zofia, only after a yes | Recorded for free computer voices and given to the public domain (CC0). Copying isn't mentioned | Nabu Casa Voice Datasets |
 

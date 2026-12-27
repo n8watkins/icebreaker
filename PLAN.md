@@ -167,7 +167,13 @@ This is the least certain part, so it's tested first. Each voice is made once, b
 | Zofia | An invented Polish voice, reading English | A Polish friend who agrees to it, or "Gosia", who recorded Polish for free computer voices, if they say yes to copying |
 | Hélène | An invented French voice of about 40, reading English | Another invented one, or a French friend who agrees to it |
 
-- **You decide by ear.** We found no test of these voices, and a name like "Latin Accent" doesn't prove she's Mexican.
+- **Picked by ear on 27 December,** after hearing them through Pocket TTS:
+  - Kayla: an invented American voice.
+  - Mariana: a donated voice called "Andrea", recorded in Spanish. Her country isn't given, so it's not proven to be Mexican.
+  - Aoife: "Jenny".
+  - Zofia: the lower of two invented Polish voices.
+  - Hélène: an invented French voice.
+- **The voice files stay out of this repo.** Their laughs get made next.
 - **The trick for Zofia and Hélène:** a voice that speaks Polish or French is made to read English, and brings its accent along. Asking a tool for the accent in words failed: [in one test, none of 36 tries came out Irish](https://ocdevel.com/blog/20260302-qwen-tts-voice-cloning).
 - **If none of them sounds real,** she keeps her background and gets the most natural voice instead of a fake accent.
 
