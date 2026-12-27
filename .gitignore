@@ -40,3 +40,6 @@
 # Build output
 node_modules/
 dist/
+
+# Tools for working on the app
+app/node_modules/

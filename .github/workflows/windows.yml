@@ -1,0 +1,53 @@
+name: Runs on Windows
+on:
+  push:
+    paths: ['app/**', '*.bat', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: windows, cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env: { ICEBREAKER_HOME: 'D:\ice-home', OUT: 'D:\out' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Tests, and the built page matches its source
+        shell: bash
+        run: |
+          cd app && npm ci --no-audit --no-fund && npm test && npm run build && git diff --exit-code -- page
+          npm install --no-save --no-audit --no-fund playwright-core@1.56.1
+      - name: A stock voice, because hers are private
+        shell: bash
+        run: |
+          mkdir -p voices /d/out
+          curl -sfL --retry 5 -o voices/mariana.safetensors https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-10/embeddings/alba.safetensors
+          echo "5850f417028fb2bf6de31e5e395e56ee7a21ac0e52ef31aebd4a6a2847d72e9c  voices/mariana.safetensors" | sha256sum -c
+          cp voices/mariana.safetensors voices/zofia.safetensors
+      - name: Start it, click through it, close it
+        shell: powershell
+        run: |
+          $s = Start-Process cmd.exe -ArgumentList '/c ""Start Icebreaker.bat" -Check -CheckSeconds 1200 > D:\out\starter.txt 2>&1"' -PassThru; $null = $s.Handle
+          node app/tests/drive.mjs; $drive = $LASTEXITCODE
+          $null = $s.WaitForExit(60000); Get-Content D:\out\starter.txt; Get-Content "$env:ICEBREAKER_HOME\closing.json"
+          if ($drive -ne 0) { exit 1 }
+          if (-not $s.HasExited -or $s.ExitCode -ne 0) { throw 'The starter did not finish cleanly.' }
+          if ((Get-Content -Raw "$env:ICEBREAKER_HOME\closing.json" | ConvertFrom-Json).closed_late) { throw 'Something did not close by itself.' }
+      - name: Killing the black window closes everything
+        shell: powershell
+        run: |
+          Remove-Item "$env:ICEBREAKER_HOME\window.json" -ErrorAction SilentlyContinue
+          $s = Start-Process powershell.exe -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File app\start.ps1 -Check' -PassThru
+          $names = 'llama-server', 'whisper-server', 'pocket-tts'; $ours = { @(Get-Process $names -ErrorAction SilentlyContinue) }
+          for ($i = 0; $i -lt 60 -and (& $ours).Count -lt 3; $i++) { Start-Sleep 1 }
+          if ((& $ours).Count -lt 3) { throw 'The helpers did not start.' }
+          Stop-Process -Id $s.Id -Force; Start-Sleep 4
+          $chrome = @(Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.CommandLine -like '*ice-home*' })
+          if ((& $ours).Count -or $chrome.Count) { throw 'Something stayed behind.' }
+          'Nothing stayed behind.'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: seen-on-windows, path: 'D:\out', retention-days: 7 }

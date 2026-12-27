@@ -1,0 +1,146 @@
+[
+ {
+  "id": "llama-win",
+  "what": "The program that runs her AI",
+  "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13706/llama-b13706-bin-win-vulkan-x64.zip",
+  "sha256": "ffe4a2e0710648b2077df4f37afd434317ced4610ba9280b3a8970bb8460f6ac",
+  "bytes": 31191548,
+  "to": "llama",
+  "unpack": "zip",
+  "os": "win32"
+ },
+ {
+  "id": "llama-linux",
+  "what": "The program that runs her AI",
+  "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13706/llama-b13706-bin-ubuntu-x64.tar.gz",
+  "sha256": "08e18ed1329cfde9c86605ca414719e9de5079872a85f7dcfbd0e56ab769385d",
+  "bytes": 24832173,
+  "to": "llama",
+  "unpack": "tgz",
+  "os": "linux"
+ },
+ {
+  "id": "whisper-win",
+  "what": "The program that listens to you",
+  "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip",
+  "sha256": "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b",
+  "bytes": 9168428,
+  "to": "whisper",
+  "unpack": "zip",
+  "os": "win32"
+ },
+ {
+  "id": "whisper-linux",
+  "what": "The program that listens to you",
+  "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-ubuntu-x64.tar.gz",
+  "sha256": "a6199027fe5b4239c84171d2bca4c0ff44ec86a515494d5a39b237b212d429bd",
+  "bytes": 10413708,
+  "to": "whisper",
+  "unpack": "tgz",
+  "os": "linux"
+ },
+ {
+  "id": "pocket-win",
+  "what": "The program that speaks for her",
+  "url": "https://github.com/kyutai-labs/pocket-tts/releases/download/v4.0.1/pocket-tts-3.3.0-x86_64-pc-windows-msvc.zip",
+  "sha256": "98753041f2e65744b989776f87bccb93f1f574a08afe1890c5427ec94cd6309c",
+  "bytes": 7914990,
+  "to": "pocket",
+  "unpack": "zip",
+  "os": "win32"
+ },
+ {
+  "id": "pocket-linux",
+  "what": "The program that speaks for her",
+  "url": "https://github.com/kyutai-labs/pocket-tts/releases/download/v4.0.1/pocket-tts-3.3.0-x86_64-unknown-linux-gnu.tar.gz",
+  "sha256": "9abff0aa138a804e44052952d8c3bdaae247fb267ca8f4b83fe178897d1a0559",
+  "bytes": 8641335,
+  "to": "pocket",
+  "unpack": "tgz",
+  "os": "linux"
+ },
+ {
+  "id": "voice-model",
+  "what": "Her voice model",
+  "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-10/model.safetensors",
+  "sha256": "4c56cbd171c63e8a26ea61f5d48b8a0cd8f3c51f4652c0ab9a19bfcced8c931d",
+  "bytes": 219029196,
+  "to": "models/voice.safetensors"
+ },
+ {
+  "id": "voice-words",
+  "what": "Her voice word list",
+  "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-10/tokenizer.json",
+  "sha256": "f498428e1eafee50492f7be13dc9bfafcfc12e508cd0eb1b01c92ecd5d8c6687",
+  "bytes": 245020,
+  "to": "models/voice-tokenizer.json"
+ },
+ {
+  "id": "ears",
+  "what": "Speech to text",
+  "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en-q5_1.bin",
+  "sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+  "bytes": 59721011,
+  "to": "models/ears.bin"
+ },
+ {
+  "id": "vad",
+  "what": "Notices when you talk",
+  "url": "https://raw.githubusercontent.com/snakers4/silero-vad/446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4/src/silero_vad/data/silero_vad_16k_op15.onnx",
+  "sha256": "59892301a48e373121ff29ef512598b4e5ff7ebba1a461e05d490fb3c21b354b",
+  "bytes": 1250932,
+  "to": "page/vad.onnx"
+ },
+ {
+  "id": "turn",
+  "what": "Notices when you are done",
+  "url": "https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/f766f81d3cfdf7737ac64aad813d91bbfd56bf93/smart-turn-v3.2-cpu.onnx",
+  "sha256": "2bb026316b14a660486a75b1733cd3fbab8c2fd0314dc9af7be49f8cca967e4f",
+  "bytes": 8679182,
+  "to": "page/turn.onnx"
+ },
+ {
+  "id": "ort",
+  "what": "Runs those two in the page",
+  "url": "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.1.tgz",
+  "sha256": "bdccdb9fbb9ab537247c0c734e9b1d2b1b338b4f2a09faa58f0dc1cfa27c312c",
+  "bytes": 34586352,
+  "to": "ort",
+  "unpack": "tgz"
+ },
+ {
+  "id": "face",
+  "what": "The stand-in face",
+  "url": "https://raw.githubusercontent.com/pixiv/three-vrm/d381848d37a6342b9e4b0c1dc94a91e0d0b95648/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm",
+  "sha256": "12c2b97e95e700783a6a550dc0eee2d7880aeedccef9ae67bc4c5a2f0f2631a2",
+  "bytes": 10776032,
+  "to": "page/face.vrm"
+ },
+ {
+  "id": "gemma",
+  "what": "AI number one",
+  "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf",
+  "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+  "bytes": 6975879296,
+  "to": "models/gemma.gguf",
+  "group": "ai"
+ },
+ {
+  "id": "qwen",
+  "what": "AI number two",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+  "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+  "bytes": 5680522464,
+  "to": "models/qwen.gguf",
+  "group": "ai"
+ },
+ {
+  "id": "tiny",
+  "what": "A tiny AI for automatic checks",
+  "url": "https://huggingface.co/unsloth/gemma-3-270m-it-GGUF/resolve/main/gemma-3-270m-it-Q8_0.gguf",
+  "sha256": "d156a5159f2f79c1b1d53c7c1cc20f1ff28ab8d00f17a292620aad13399b9698",
+  "bytes": 291546144,
+  "to": "models/tiny.gguf",
+  "group": "check"
+ }
+]
